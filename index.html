@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Real-time voice modulator with pitch shifting, reverb, and echo effects">
+    <meta name="theme-color" content="#1a1a2e">
+
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="VoiceModulate - Real-time Voice Effects">
+    <meta property="og:description" content="Transform your voice in real-time with pitch, reverb, and echo effects">
+    <meta property="og:image" content="/og-image.png">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="VoiceModulate - Real-time Voice Effects">
+    <meta name="twitter:description" content="Transform your voice in real-time with pitch, reverb, and echo effects">
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="alternate icon" href="/favicon.svg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VoiceModulate">
+
+    <title>VoiceModulate - Real-time Voice Effects</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">VoiceModulate</h1>
+            <p class="subtitle">Transform your voice in real-time</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Audio Visualizer -->
+            <div class="visualizer-container">
+                <canvas id="visualizer"></canvas>
+                <div class="status-indicator" id="statusIndicator">
+                    <div class="status-dot"></div>
+                    <span class="status-text">Tap to start</span>
+                </div>
+            </div>
+
+            <!-- Start/Stop Button -->
+            <button class="primary-button" id="toggleButton">
+                <svg class="button-icon" id="micIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                    <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+                <span id="buttonText">Start Microphone</span>
+            </button>
+
+            <!-- Controls Section -->
+            <div class="controls-section" id="controlsSection">
+                <!-- Pitch Control -->
+                <div class="control-group">
+                    <div class="control-header">
+                        <label class="control-label" for="pitchSlider">Pitch Shift</label>
+                        <span class="control-value" id="pitchValue">0</span>
+                    </div>
+                    <input type="range" id="pitchSlider" class="slider" min="-12" max="12" value="0" step="0.1">
+                    <div class="control-labels">
+                        <span>Lower</span>
+                        <span>Normal</span>
+                        <span>Higher</span>
+                    </div>
+                </div>
+
+                <!-- Reverb Control -->
+                <div class="control-group">
+                    <div class="control-header">
+                        <label class="control-label" for="reverbSlider">Reverb</label>
+                        <span class="control-value" id="reverbValue">0%</span>
+                    </div>
+                    <input type="range" id="reverbSlider" class="slider" min="0" max="100" value="0" step="1">
+                    <div class="control-labels">
+                        <span>Dry</span>
+                        <span>Wet</span>
+                    </div>
+                </div>
+
+                <!-- Echo/Delay Control -->
+                <div class="control-group">
+                    <div class="control-header">
+                        <label class="control-label" for="delaySlider">Echo</label>
+                        <span class="control-value" id="delayValue">0%</span>
+                    </div>
+                    <input type="range" id="delaySlider" class="slider" min="0" max="100" value="0" step="1">
+                    <div class="control-labels">
+                        <span>None</span>
+                        <span>Maximum</span>
+                    </div>
+                </div>
+
+                <!-- Volume Control -->
+                <div class="control-group">
+                    <div class="control-header">
+                        <label class="control-label" for="volumeSlider">Output Volume</label>
+                        <span class="control-value" id="volumeValue">80%</span>
+                    </div>
+                    <input type="range" id="volumeSlider" class="slider" min="0" max="100" value="80" step="1">
+                    <div class="control-labels">
+                        <span>Quiet</span>
+                        <span>Loud</span>
+                    </div>
+                </div>
+
+                <!-- Preset Buttons -->
+                <div class="presets-section">
+                    <h3 class="presets-title">Quick Presets</h3>
+                    <div class="presets-grid">
+                        <button class="preset-button" data-preset="robot">Robot</button>
+                        <button class="preset-button" data-preset="deep">Deep Voice</button>
+                        <button class="preset-button" data-preset="chipmunk">Chipmunk</button>
+                        <button class="preset-button" data-preset="cave">Cave</button>
+                        <button class="preset-button" data-preset="radio">Radio</button>
+                        <button class="preset-button" data-preset="reset">Reset</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built with Web Audio API | Best with headphones</p>
+        </footer>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal" id="errorModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Microphone Access Required</h2>
+            <p class="modal-text" id="errorMessage">Please allow microphone access to use this app.</p>
+            <button class="modal-button" id="closeModal">Got it</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
